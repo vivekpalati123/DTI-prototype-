@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta-name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Spark - Smart Education</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            background: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f') center/cover no-repeat fixed;
+        }
+
+        /* Smooth colorful overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 0, 90, 0.35), rgba(0, 120, 255, 0.35));
+            pointer-events: none;
+        }
+
+        /* Page fade + pop animation */
+        .page {
+            display: none;
+            padding: 50px 20px;
+            animation: colorfulPop 0.8s ease forwards;
+        }
+
+        .active {
+            display: block;
+        }
+
+        /* Colorful pop animation */
+        @keyframes colorfulPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.85);
+                filter: hue-rotate(60deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: hue-rotate(0deg);
+            }
+        }
+
+        /* Glass effect container */
+        .center-box {
+            max-width: 450px;
+            margin: 80px auto;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            animation: colorfulPop 0.8s ease;
+        }
+
+        h1, h2 {
+            color: #222;
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        p {
+            font-size: 17px;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin-top: 14px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+        }
+
+        /* Colorful buttons */
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            background: linear-gradient(135deg, #ff5722, #ff9800);
+            color: white;
+            font-size: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            animation: pulseBtn 1.6s infinite alternate ease-in-out;
+        }
+
+        button:hover {
+            transform: scale(1.07);
+            box-shadow: 0 0 20px rgba(255, 87, 34, 0.6);
+        }
+
+        /* Button pulse effect */
+        @keyframes pulseBtn {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.04);
+            }
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. LANDING PAGE -->
+    <div id="landing" class="page active">
+        <div class="center-box">
+            <h1>📚 Study Spark</h1>
+            <p>Smart Learning for a Bright Future</p>
+            <button onclick="showPage('register')">Get Started</button>
+        </div>
+    </div>
+
+    <!-- 2. REGISTRATION PAGE -->
+    <div id="register" class="page">
+        <div class="center-box">
+            <h2>Create Account</h2>
+            <input type="text" id="regName" placeholder="Full Name">
+            <input type="email" id="regEmail" placeholder="Email">
+            <input type="password" id="regPass" placeholder="Password">
+            <button onclick="registerUser()">Register</button>
+        </div>
+    </div>
+
+    <!-- 3. DASHBOARD -->
+    <div id="dashboard" class="page">
+        <div class="center-box">
+            <h2 id="welcomeUser">Welcome!</h2>
+            <p>Select your class to begin learning</p>
+            <button class="option-btn" onclick="chooseClass('6-8')">Class 6 - 8</button>
+            <button class="option-btn" onclick="chooseClass('9-10')">Class 9 - 10</button>
+            <button class="option-btn" onclick="chooseClass('Intermediate')">Intermediate</button>
+        </div>
+    </div>
+
+    <!-- 4. SUBJECT SELECT -->
+    <div id="subjects" class="page">
+        <div class="center-box">
+            <h2>Select Subject</h2>
+            <div id="subjectButtons"></div>
+        </div>
+    </div>
+
+    <!-- 5. TOPIC SELECT -->
+    <div id="topics" class="page">
+        <div class="center-box">
+            <h2>Select Topic</h2>
+            <div id="topicButtons"></div>
+        </div>
+    </div>
+
+    <!-- 6. LEVEL SELECT -->
+    <div id="levels" class="page">
+        <div class="center-box">
+            <h2>Select Difficulty</h2>
+            <button onclick="loadExplanation('Simple')">Level 1 - Simple</button>
+            <button onclick="loadExplanation('Medium')">Level 2 - Medium</button>
+            <button onclick="loadExplanation('Hard')">Level 3 - Hard</button>
+        </div>
+    </div>
+
+    <!-- 7. EXPLANATION PAGE -->
+    <div id="explanation" class="page">
+        <div class="center-box">
+            <h2 id="explainTitle"></h2>
+            <p id="explainText"></p>
+
+            <iframe id="videoFrame" width="100%" height="200"
+                style="margin-top:15px; border-radius:8px;" allowfullscreen></iframe>
+
+            <button onclick="showPage('quiz')">Start Quiz</button>
+        </div>
+    </div>
+
+    <!-- 8. QUIZ PAGE -->
+    <div id="quiz" class="page">
+        <div class="center-box">
+            <h2>Quick Quiz</h2>
+            <p id="quizQ">What is 2 + 2?</p>
+
+            <button onclick="finishQuiz()">4</button>
+            <button onclick="finishQuiz()">3</button>
+        </div>
+    </div>
+
+    <!-- 9. RATING PAGE -->
+    <div id="rating" class="page">
+        <div class="center-box">
+            <h2>Rate Your Learning</h2>
+
+            <select id="rate">
+                <option>⭐</option>
+                <option>⭐⭐</option>
+                <option>⭐⭐⭐</option>
+                <option>⭐⭐⭐⭐</option>
+                <option>⭐⭐⭐⭐⭐</option>
+            </select>
+
+            <button onclick="thankYou()">Submit Rating</button>
+        </div>
+    </div>
+
+    <!-- 10. THANK YOU PAGE -->
+    <div id="thanks" class="page">
+        <div class="center-box">
+            <h2>🎉 Thank You!</h2>
+            <p>Your feedback helps us improve.</p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT CONTROLLER -->
+    <script>
+        function showPage(pg) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pg).classList.add('active');
+        }
+
+        function registerUser() {
+            let name = document.getElementById("regName").value;
+            localStorage.setItem("ss_user", name);
+
+            document.getElementById("welcomeUser").innerText =
+                "Welcome, " + name + "!";
+
+            showPage('dashboard');
+        }
+
+        function chooseClass(cls) {
+            let subjects = {
+                "6-8": ["Maths", "Science", "English"],
+                "9-10": ["Maths", "Physics", "Chemistry", "Biology"],
+                "Intermediate": ["MPC Maths", "Physics", "Chemistry"]
+            };
+
+            let box = document.getElementById("subjectButtons");
+            box.innerHTML = "";
+
+            subjects[cls].forEach(sub => {
+                box.innerHTML += `<button class='option-btn' onclick="chooseSubject('${sub}')">${sub}</button>`;
+            });
+
+            showPage("subjects");
+        }
+
+        function chooseSubject(sub) {
+            let topics = {
+                "Maths": ["Algebra", "Trigonometry", "Fractions"],
+                "Physics": ["Motion", "Force", "Light"],
+                "Chemistry": ["Atoms", "Reactions", "Acids & Bases"],
+                "Biology": ["Cells", "Plants", "Human Body"],
+                "Science": ["Energy", "Matter", "Living Things"],
+                "English": ["Grammar", "Reading", "Writing"],
+                "MPC Maths": ["Limits", "Derivatives", "Integrals"]
+            };
+
+            let box = document.getElementById("topicButtons");
+            box.innerHTML = "";
+
+            (topics[sub] || []).forEach(t => {
+                box.innerHTML += `<button class='option-btn' onclick="chooseTopic('${t}')">${t}</button>`;
+            });
+
+            selectedSubject = sub;
+            showPage("topics");
+        }
+
+        function chooseTopic(t) {
+            selectedTopic = t;
+            showPage("levels");
+        }
+
+        function loadExplanation(level) {
+            document.getElementById("explainTitle").innerText =
+                `${selectedTopic} (${level} Level)`;
+
+            document.getElementById("explainText").innerText =
+                `Here is a ${level.toLowerCase()} explanation for ${selectedTopic}.`;
+
+            document.getElementById("videoFrame").src =
+                "https://www.youtube.com/embed/AjR0P4Q5YJg";
+
+            showPage("explanation");
+        }
+
+        function finishQuiz() {
+            showPage("rating");
+        }
+
+        function thankYou() {
+            showPage("thanks");
+
+            /* Redirect to Dashboard instead of Landing */
+            setTimeout(() => {
+                showPage("dashboard");
+            }, 3000);
+        }
+    </script>
+
+</body>
+
+</html>
